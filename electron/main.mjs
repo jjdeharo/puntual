@@ -18,6 +18,7 @@ let tray = null;
 let isQuitting = false;
 let alarmPopupMoveTimer = null;
 let alarmPopupExpanded = false;
+let trayRefreshTimer = null;
 
 const store = createAlarmStore(path.join(app.getPath("userData"), "alarms.json"));
 const ALARM_POPUP_MARGIN = 18;
@@ -393,6 +394,28 @@ function createTray() {
   refreshTrayMenu(store.getState());
 }
 
+function clearTrayRefreshTimer() {
+  if (!trayRefreshTimer) {
+    return;
+  }
+  clearTimeout(trayRefreshTimer);
+  trayRefreshTimer = null;
+}
+
+function scheduleTrayRefreshAtMidnight() {
+  clearTrayRefreshTimer();
+
+  const nextMidnight = new Date();
+  nextMidnight.setHours(24, 0, 0, 0);
+  const delayMs = Math.max(1000, nextMidnight.getTime() - Date.now());
+
+  trayRefreshTimer = setTimeout(() => {
+    trayRefreshTimer = null;
+    refreshTrayMenu(store.getState());
+    scheduleTrayRefreshAtMidnight();
+  }, delayMs);
+}
+
 function createTrayIcon() {
   return nativeImage
     .createFromPath(path.join(__dirname, "tray-icon.png"))
@@ -712,6 +735,7 @@ function validateAlarmInput(payload, requireId = false) {
 app.whenReady().then(() => {
   createWindow();
   createTray();
+  scheduleTrayRefreshAtMidnight();
   nativeTheme.themeSource = "system";
   nativeTheme.on("updated", () => {
     mainWindow?.setBackgroundColor(getWindowBackgroundColor());
@@ -910,6 +934,7 @@ app.whenReady().then(() => {
 
 app.on("before-quit", () => {
   isQuitting = true;
+  clearTrayRefreshTimer();
 });
 
 app.on("window-all-closed", (event) => {
