@@ -196,7 +196,12 @@ export function normalizeStoredRepeat(value, fallbackTargetAt) {
 
 export function advanceAlarm(alarm, referenceNow = Date.now()) {
   const now = Number(referenceNow);
-  const occurrenceTargetAt = Number.isFinite(Number(alarm.baseTargetAt)) ? Number(alarm.baseTargetAt) : alarm.targetAt;
+  const occurrenceTargetAt =
+    alarm.baseTargetAt === null || alarm.baseTargetAt === undefined
+      ? alarm.targetAt
+      : Number.isFinite(Number(alarm.baseTargetAt))
+        ? Number(alarm.baseTargetAt)
+        : alarm.targetAt;
 
   if (alarm.repeat.kind === "none") {
     return {

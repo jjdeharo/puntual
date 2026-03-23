@@ -24,6 +24,7 @@
     "dist:release": "npm run build && electron-builder --publish never",
     "dist": "npm run build && electron-builder --linux deb",
     "lint": "eslint .",
+    "test": "node --test",
     "preview": "vite preview"
   },
   "dependencies": {

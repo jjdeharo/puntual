@@ -99,7 +99,12 @@ function normalizeAlarm(value) {
     title: String(value.title ?? ""),
     notes: String(value.notes ?? ""),
     targetAt,
-    baseTargetAt: Number.isFinite(Number(value.baseTargetAt)) ? Number(value.baseTargetAt) : null,
+    baseTargetAt:
+      value.baseTargetAt === null || value.baseTargetAt === undefined
+        ? null
+        : Number.isFinite(Number(value.baseTargetAt))
+          ? Number(value.baseTargetAt)
+          : null,
     repeat: normalizeStoredRepeat(value.repeat, targetAt),
     createdAt,
     updatedAt,
